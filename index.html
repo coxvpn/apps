@@ -26,6 +26,7 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"▾";color:var(--muted);transition:transform .2s}
 details[open] summary::after{transform:rotate(180deg)}
 .icon{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;font-size:1.1rem;object-fit:cover}
+.icon.thumb{width:48px;height:48px;object-position:top center;border:1px solid var(--line);background:var(--chip)}
 .head{flex:1;min-width:0}
 .title{font-weight:700;display:block}
 .short{color:var(--muted);font-size:.85rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -78,7 +79,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
 
 <script>
 const OWNER = "coxvpn";
-// desc: توضیح فارسی (خالی = توضیح ریپو). img: یک مسیر یا آرایه. icon: مسیر آیکون (اختیاری). os: ["android"] یا ["windows"] یا هر دو.
+// desc: توضیح فارسی (خالی = توضیح ریپو). img: یک مسیر یا آرایه (عکس اول آواتار هم می‌شه). icon: آیکون جدا (اختیاری، به‌جای عکس اول). os: ["android"] یا ["windows"] یا هر دو.
 const APPS = [
   { repo: "Mostafa-MultiWidget", title: "Mostafa MultiWidget", os: ["android"], desc: "ویجت و برنامه‌ی همه‌کاره برای اندروید: آی‌پی و کشور، سرعت لحظه‌ای اینترنت، دمای هوا، تاریخ و مناسبت‌ها، وقت اذان و نرخ دلار، همه در یک‌جا.", img: "image/multiwidget.jpg" },
   { repo: "webplayer",           title: "Web Player",          os: ["android","windows"], desc: "پخش‌کننده‌ی فارسی موزیک، رادیو، پادکست و فیلم برای اندروید و ویندوز؛ بدون تبلیغ و بدون نیاز به حساب کاربری.", img: ["image/webplayer.jpg", "image/webplayer2.jpg", "image/webplayer3.jpg"] },
@@ -154,9 +155,12 @@ APPS.forEach((app, idx) => {
   el.id = slug(app.repo);
   el.dataset.os = (app.os || []).join(" ");
   el.dataset.search = (app.title + " " + app.repo + " " + (app.desc || "")).toLowerCase();
-  const icon = app.icon
-    ? '<img class="icon" src="' + esc(app.icon) + '" alt="">'
-    : '<span class="icon" style="background:' + COLORS[idx % COLORS.length] + '">' + esc(app.title.trim()[0].toUpperCase()) + '</span>';
+  // آواتار: icon اگه باشه، وگرنه نسخه‌ی کوچک عکس اول؛ اگه عکسی نبود یا باز نشد، حرف اول اسم
+  const letter = '<span class="icon" style="background:' + COLORS[idx % COLORS.length] + '">' + esc(app.title.trim()[0].toUpperCase()) + '</span>';
+  const iconSrc = app.icon || imgs[0];
+  const icon = iconSrc
+    ? '<img class="icon thumb" src="' + esc(iconSrc) + '" alt="" loading="lazy" data-letter="' + esc(letter) + '">'
+    : letter;
   el.innerHTML =
     '<summary>' + icon +
       '<span class="head"><span class="title">' + esc(app.title) + '</span>' +
@@ -169,6 +173,8 @@ APPS.forEach((app, idx) => {
     '<div class="btns"></div><p class="meta"></p><p class="note"></p></div>';
   list.appendChild(el);
 
+  const th = el.querySelector("img.thumb");
+  if (th) th.onerror = () => { th.outerHTML = th.dataset.letter; };
   el.querySelectorAll(".shots img").forEach(im => im.onclick = () => lbOpen(imgs, +im.dataset.i));
   // لینک مستقیم: آدرس صفحه + #webplayer همون برنامه رو باز می‌کنه
   el.addEventListener("toggle", () => { if (el.open) history.replaceState(null, "", "#" + el.id); });
