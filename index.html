@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامه‌های من</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#5c6577;--line:#e3e6ee;--accent:#2563eb;--accent-text:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#181c25;--text:#e8ebf2;--muted:#9aa3b5;--line:#2a3040;--accent:#3b82f6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+main{max-width:720px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 24px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";color:var(--muted);transition:transform .2s}
+details[open] summary::after{transform:rotate(180deg)}
+.ver{font-weight:400;font-size:.8rem;color:var(--muted);margin-inline-start:auto}
+.body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.desc{color:var(--muted);margin:12px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+a.btn{display:inline-block;padding:8px 14px;border-radius:8px;text-decoration:none;font-size:.9rem;border:1px solid var(--line);color:var(--text);direction:ltr}
+a.btn.dl{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.shots{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}
+.shots img{height:220px;max-width:none;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+  <h1>برنامه‌های من</h1>
+  <p class="sub">روی هر برنامه بزن تا توضیحات و لینک دانلود آخرین نسخه رو ببینی.</p>
+  <div id="list"></div>
+  <footer>لینک‌های دانلود به‌صورت خودکار از آخرین ریلیز گیت‌هاب گرفته می‌شن.</footer>
+</main>
+
+<script>
+const OWNER = "coxvpn";
+// برای هر برنامه می‌تونی توضیح فارسی دلخواه بنویسی. اگه خالی باشه، توضیح خود ریپو نمایش داده می‌شه.
+const APPS = [
+  { repo: "Mostafa-MultiWidget", title: "Mostafa MultiWidget", desc: "" },
+  { repo: "webplayer",           title: "Web Player",          desc: "" },
+  { repo: "PayamYar",            title: "PayamYar",            desc: "" },
+  { repo: "PhoneBackup",         title: "Phone Backup",        desc: "" },
+  { repo: "GDrive-Backup",       title: "GDrive Backup",       desc: "" },
+  { repo: "v2rayNG",             title: "v2rayNG",             desc: "" },
+  { repo: "windows-Multiwidget", title: "Windows MultiWidget", desc: "" },
+  { repo: "EggTimer",            title: "Egg Timer",           desc: "" }
+];
+// برای عکس، فیلد img رو اضافه کن؛ مثلاً: img: ["images/multiwidget-1.png", "images/multiwidget-2.png"]
+// (یه مسیر تکی هم می‌تونه باشه). عکس‌ها رو داخل پوشه‌ی images همین ریپو آپلود کن.
+
+const list = document.getElementById("list");
+const API = "https://api.github.com/repos/" + OWNER + "/";
+const TTL = 60 * 60 * 1000; // کش یک‌ساعته برای جلوگیری از محدودیت API
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function size(b){ return b > 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b/1024)) + " KB"; }
+
+async function cached(url){
+  const key = "gh:" + url;
+  try {
+    const c = JSON.parse(localStorage.getItem(key) || "null");
+    if (c && Date.now() - c.t < TTL) return c.d;
+  } catch (e) {}
+  const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), d })); } catch (e) {}
+  return d;
+}
+
+APPS.forEach(app => {
+  const repoUrl = "https://github.com/" + OWNER + "/" + app.repo;
+  const el = document.createElement("details");
+  el.innerHTML =
+    '<summary><span>' + esc(app.title) + '</span><span class="ver"></span></summary>' +
+    '<div class="body">' +
+    ([].concat(app.img || []).length
+      ? '<div class="shots">' + [].concat(app.img).map(s => '<a href="' + esc(s) + '" target="_blank"><img src="' + esc(s) + '" alt="' + esc(app.title) + '" loading="lazy"></a>').join("") + '</div>'
+      : '') +
+    '<p class="desc">' + esc(app.desc || "در حال بارگذاری…") + '</p>' +
+    '<div class="btns"></div><p class="note"></p></div>';
+  list.appendChild(el);
+
+  const descEl = el.querySelector(".desc");
+  const btns = el.querySelector(".btns");
+  const note = el.querySelector(".note");
+  const ver = el.querySelector(".ver");
+
+  const fallback = () => {
+    btns.innerHTML =
+      '<a class="btn dl" href="' + repoUrl + '/releases/latest" target="_blank" rel="noopener">دانلود آخرین ریلیز</a>' +
+      '<a class="btn" href="' + repoUrl + '" target="_blank" rel="noopener">سورس کد</a>';
+  };
+
+  Promise.allSettled([cached(API + app.repo), cached(API + app.repo + "/releases/latest")]).then(([info, rel]) => {
+    if (!app.desc) descEl.textContent = (info.status === "fulfilled" && info.value.description) || "توضیحات در صفحه‌ی ریپو موجوده.";
+    if (rel.status !== "fulfilled") { fallback(); note.textContent = "ریلیزی پیدا نشد یا دریافتش ممکن نیست؛ لینک بالا به صفحه‌ی ریلیزها می‌ره."; return; }
+    const r = rel.value;
+    ver.textContent = r.tag_name || "";
+    const assets = (r.assets || []);
+    let html = assets.map((a, i) =>
+      '<a class="btn' + (i === 0 ? ' dl' : '') + '" href="' + esc(a.browser_download_url) + '">' + esc(a.name) + ' · ' + size(a.size) + '</a>'
+    ).join("");
+    if (!assets.length) html += '<a class="btn dl" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">صفحه‌ی ریلیز ' + esc(r.tag_name || "") + '</a>';
+    html += '<a class="btn" href="' + repoUrl + '" target="_blank" rel="noopener">سورس کد</a>';
+    btns.innerHTML = html;
+  });
+  fallback();
+});
+</script>
+</body>
+</html>
