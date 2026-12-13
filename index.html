@@ -16,10 +16,6 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahom
 main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
 h1{font-size:1.7rem;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 16px}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-#q{flex:1;min-width:180px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
-.filter{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:.9rem;cursor:pointer}
-.filter[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow);scroll-margin-top:12px}
 summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;align-items:center;gap:12px}
 summary::-webkit-details-marker{display:none}
@@ -45,7 +41,6 @@ a.btn small{opacity:.8;direction:ltr}
 .note{font-size:.85rem;color:var(--muted);margin:8px 0 0}
 .shots{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scroll-snap-type:x mandatory}
 .shots img{height:220px;max-width:none;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;scroll-snap-align:start;background:var(--chip)}
-.empty{text-align:center;color:var(--muted);padding:24px;display:none}
 footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9}
 #lb.on{display:flex}
@@ -59,14 +54,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
 <main>
   <h1>برنامه‌های من</h1>
   <p class="sub">روی هر برنامه بزن تا توضیحات و لینک دانلود آخرین نسخه رو ببینی.</p>
-  <div class="tools">
-    <input id="q" type="search" placeholder="جستجوی برنامه…" aria-label="جستجو">
-    <button class="filter" data-f="all" aria-pressed="true">همه</button>
-    <button class="filter" data-f="android" aria-pressed="false">اندروید</button>
-    <button class="filter" data-f="windows" aria-pressed="false">ویندوز</button>
-  </div>
   <div id="list"></div>
-  <p class="empty" id="empty">برنامه‌ای پیدا نشد.</p>
   <footer>لینک‌های دانلود به‌صورت خودکار از آخرین ریلیز گیت‌هاب گرفته می‌شن.</footer>
 </main>
 
@@ -79,10 +67,10 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
 
 <script>
 const OWNER = "coxvpn";
-// desc: توضیح فارسی (خالی = توضیح ریپو). img: یک مسیر یا آرایه (عکس اول آواتار هم می‌شه). icon: آیکون جدا (اختیاری، به‌جای عکس اول). os: ["android"] یا ["windows"] یا هر دو.
+// desc: توضیح فارسی (خالی = توضیح ریپو). img: یک مسیر یا آرایه (عکس اول آواتار هم می‌شه). icon: آیکون جدا (اختیاری، به‌جای عکس اول). os: برچسب‌ها. links: لینک دانلود اضافه [{label, url}] (اگه تو ریلیز آخر هم باشه تکراری نشون داده نمی‌شه).
 const APPS = [
   { repo: "Mostafa-MultiWidget", title: "Mostafa MultiWidget", os: ["android"], desc: "ویجت و برنامه‌ی همه‌کاره برای اندروید: آی‌پی و کشور، سرعت لحظه‌ای اینترنت، دمای هوا، تاریخ و مناسبت‌ها، وقت اذان و نرخ دلار، همه در یک‌جا.", img: "image/multiwidget.jpg" },
-  { repo: "webplayer",           title: "Web Player",          os: ["android","windows"], desc: "پخش‌کننده‌ی فارسی موزیک، رادیو، پادکست و فیلم برای اندروید و ویندوز؛ بدون تبلیغ و بدون نیاز به حساب کاربری.", img: ["image/webplayer.jpg", "image/webplayer2.jpg", "image/webplayer3.jpg"] },
+  { repo: "webplayer",           title: "Web Player",          os: ["android","windows"], links: [{ label: "💻 ویندوز", url: "https://github.com/coxvpn/webplayer/releases/download/3.15.0/WebPlayer-Windows-3.15.zip" }], desc: "پخش‌کننده‌ی فارسی موزیک، رادیو، پادکست و فیلم برای اندروید و ویندوز؛ بدون تبلیغ و بدون نیاز به حساب کاربری.", img: ["image/webplayer.jpg", "image/webplayer2.jpg", "image/webplayer3.jpg"] },
   { repo: "PayamYar",            title: "PayamYar",            os: ["android"], desc: "برنامه‌ی کامل پیامک برای اندروید که پیامک‌های تبلیغاتی و ناخواسته رو با هوش مصنوعی روی خود گوشی (بدون اینترنت و بدون ارسال متن پیام‌ها به سرور) تشخیص می‌ده و بی‌صدا به بخش «هرزنامه» می‌فرسته. امکاناتش: چند سیم‌کارت، پوشه‌ها، زمان‌بندی ارسال، کپی کد یک‌بارمصرف، جستجوی پیشرفته و سطل بازیافت.", img: "image/payamyar.jpg" },
   { repo: "PhoneBackup",         title: "Phone Backup",        os: ["android"], desc: "" },
   { repo: "GDrive-Backup",       title: "GDrive Backup",       os: ["android"], desc: "" },
@@ -153,8 +141,6 @@ APPS.forEach((app, idx) => {
   const imgs = [].concat(app.img || []);
   const el = document.createElement("details");
   el.id = slug(app.repo);
-  el.dataset.os = (app.os || []).join(" ");
-  el.dataset.search = (app.title + " " + app.repo + " " + (app.desc || "")).toLowerCase();
   // آواتار: icon اگه باشه، وگرنه نسخه‌ی کوچک عکس اول؛ اگه عکسی نبود یا باز نشد، حرف اول اسم
   const letter = '<span class="icon" style="background:' + COLORS[idx % COLORS.length] + '">' + esc(app.title.trim()[0].toUpperCase()) + '</span>';
   const iconSrc = app.icon || imgs[0];
@@ -184,13 +170,14 @@ APPS.forEach((app, idx) => {
   const meta = el.querySelector(".meta"), ver = el.querySelector(".ver");
   const src = '<a class="btn" href="' + repoUrl + '" target="_blank" rel="noopener">سورس کد</a>';
 
-  btns.innerHTML = '<a class="btn dl" href="' + repoUrl + '/releases/latest" target="_blank" rel="noopener">دانلود آخرین نسخه</a>' + src;
+  const extra = (skip) => (app.links || []).filter(l => !skip.includes(l.url))
+    .map(l => '<a class="btn dl" href="' + esc(l.url) + '">' + esc(l.label) + '</a>').join("");
+  btns.innerHTML = '<a class="btn dl" href="' + repoUrl + '/releases/latest" target="_blank" rel="noopener">دانلود آخرین نسخه</a>' + extra([]) + src;
 
   Promise.allSettled([cached(API + app.repo), cached(API + app.repo + "/releases/latest")]).then(([info, rel]) => {
     if (!app.desc) {
       const d = (info.status === "fulfilled" && info.value.description) || "توضیحات در صفحه‌ی ریپو موجوده.";
       descEl.textContent = d; shortEl.textContent = d;
-      el.dataset.search += " " + d.toLowerCase();
     }
     if (rel.status !== "fulfilled") { note.textContent = "دریافت اطلاعات نسخه ممکن نشد؛ دکمه‌ی بالا به صفحه‌ی ریلیزها می‌ره."; return; }
     const r = rel.value;
@@ -203,28 +190,11 @@ APPS.forEach((app, idx) => {
       esc(assetLabel(a.name)) + ' <small>' + size(a.size) + '</small></a>'
     ).join("");
     if (!assets.length) html += '<a class="btn dl" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">صفحه‌ی نسخه‌ی ' + esc(r.tag_name || "") + '</a>';
+    html += extra(assets.map(a => a.browser_download_url));
     btns.innerHTML = html + '<a class="btn" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">تغییرات این نسخه</a>' + src;
     const dl = assets.reduce((s, a) => s + (a.download_count || 0), 0);
     meta.textContent = [r.published_at ? "انتشار: " + faDate(r.published_at) : "", dl ? faNum(dl) + " بار دانلود" : ""].filter(Boolean).join(" · ");
   });
-});
-
-// جستجو و فیلتر
-let filter = "all";
-function apply(){
-  const q = document.getElementById("q").value.trim().toLowerCase();
-  let shown = 0;
-  list.querySelectorAll("details").forEach(d => {
-    const ok = (filter === "all" || d.dataset.os.split(" ").includes(filter)) && (!q || d.dataset.search.includes(q));
-    d.hidden = !ok; if (ok) shown++;
-  });
-  document.getElementById("empty").style.display = shown ? "none" : "block";
-}
-document.getElementById("q").addEventListener("input", apply);
-document.querySelectorAll(".filter").forEach(b => b.onclick = () => {
-  filter = b.dataset.f;
-  document.querySelectorAll(".filter").forEach(x => x.setAttribute("aria-pressed", x === b));
-  apply();
 });
 
 // باز کردن برنامه از روی آدرس (#webplayer)
